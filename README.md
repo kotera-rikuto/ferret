@@ -30,7 +30,7 @@
 
 | 領域 | 採用技術 |
 |---|---|
-| フレームワーク | Next.js 16.3 (App Router) / React 19.2 |
+| フレームワーク | Next.js 16.4 (App Router) / React 19.2 |
 | 言語 | TypeScript 5 |
 | スタイリング | Tailwind CSS v4（`design/` のトークンを直書きで移植） |
 | 認証・DB | Supabase (PostgreSQL / Auth / RLS) |

@@ -80,6 +80,12 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-10-24",
+    category: "fix",
+    title: "サービスの安全性を高めました",
+    body: "サービスの土台に使っているソフトウェアを更新し、公表されたセキュリティ上の問題に対応しました。画面や操作方法に変更はありません。",
+  },
+  {
     date: "2026-09-12",
     category: "fix",
     title: "画面の切り替わりで待たせないようにしました",
