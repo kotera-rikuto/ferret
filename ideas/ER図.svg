@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/https://www.w3.org/2000/svgsvg" width="1400" height="1000" viewBox="0 0 1400 1000">
+<style>
+text{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;fill:#172033}.title{font-size:36px;font-weight:700}.desc{font-size:18px;fill:#526078}.name{font-size:24px;font-weight:700;fill:#fff}.body{font-size:19px}.small{font-size:16px;fill:#526078}.card{fill:white;stroke:#cbd5e1;stroke-width:2}.head{fill:#275d8c}.accent{fill:#127c77}.line{fill:none;stroke:#526078;stroke-width:3}.tag{font-size:16px;font-weight:600;fill:#334155;paint-order:stroke;stroke:#f4f7fb;stroke-width:8px;stroke-linejoin:round}
+</style>
+<rect width="1400" height="1000" fill="#f4f7fb"/>
+<text x="60" y="65" class="title">Ferret のデータベース</text><text x="60" y="100" class="desc">まずは「ユーザー」「問題」「回答」のつながりだけ見ればOK</text>
+<!-- Lines first -->
+<path class="line" d="M340 260 H505"/><text x="395" y="245" class="tag">1人のユーザー</text><text x="400" y="280" class="tag">複数の回答</text>
+<path class="line" d="M895 260 H1060"/><text x="930" y="245" class="tag">1つの問題</text><text x="945" y="280" class="tag">複数の回答</text>
+<path class="line" d="M220 395 V575"/><text x="235" y="490" class="tag">契約情報</text>
+<path class="line" d="M330 395 C430 500 480 585 505 680"/><text x="365" y="535" class="tag">報告した人</text>
+<path class="line" d="M1060 390 C980 500 935 585 895 680"/><text x="960" y="535" class="tag">報告された問題</text>
+<path class="line" d="M340 340 C470 530 485 770 505 840" stroke-dasharray="8 8"/><text x="370" y="770" class="tag">日ごとの利用数</text>
+<!-- users -->
+<g transform="translate(60 165)"><rect class="card" width="280" height="230" rx="18"/><path class="head" d="M18 0h244a18 18 0 0 1 18 18v55H0V18A18 18 0 0 1 18 0Z"/><text x="24" y="48" class="name">ユーザー</text><text x="25" y="112" class="body">users</text><text x="25" y="153" class="small">アカウントごとの情報</text><text x="25" y="188" class="small">ID・プラン・登録日時</text></g>
+<!-- problems -->
+<g transform="translate(1060 165)"><rect class="card" width="280" height="230" rx="18"/><path class="head" d="M18 0h244a18 18 0 0 1 18 18v55H0V18A18 18 0 0 1 18 0Z"/><text x="24" y="48" class="name">問題</text><text x="25" y="112" class="body">problems</text><text x="25" y="153" class="small">出題する問題のマスター</text><text x="25" y="188" class="small">問題文・コード・採点基準</text></g>
+<!-- attempts -->
+<g transform="translate(505 165)"><rect class="card" width="390" height="230" rx="18"/><path class="accent" d="M18 0h354a18 18 0 0 1 18 18v55H0V18A18 18 0 0 1 18 0Z"/><text x="24" y="48" class="name">回答・採点結果</text><text x="25" y="112" class="body">user_attempts</text><text x="25" y="153" class="small">誰が・どの問題に答えたか</text><text x="25" y="188" class="small">回答文・点数・AIフィードバック</text></g>
+<!-- subscriptions -->
+<g transform="translate(60 575)"><rect class="card" width="280" height="150" rx="18"/><path class="head" d="M18 0h244a18 18 0 0 1 18 18v52H0V18A18 18 0 0 1 18 0Z"/><text x="24" y="44" class="name">サブスクリプション</text><text x="25" y="103" class="body">subscriptions</text><text x="25" y="130" class="small">Stripeの契約情報</text></g>
+<!-- feedback -->
+<g transform="translate(505 575)"><rect class="card" width="390" height="150" rx="18"/><path class="head" d="M18 0h354a18 18 0 0 1 18 18v52H0V18A18 18 0 0 1 18 0Z"/><text x="24" y="44" class="name">問題への報告</text><text x="25" y="103" class="body">problem_feedback</text><text x="25" y="130" class="small">採点への異議・問題の誤り</text></g>
+<!-- quota -->
+<g transform="translate(505 785)"><rect class="card" width="390" height="150" rx="18"/><path class="head" d="M18 0h354a18 18 0 0 1 18 18v52H0V18A18 18 0 0 1 18 0Z"/><text x="24" y="44" class="name">AI採点の利用数</text><text x="25" y="103" class="body">ai_usage_daily</text><text x="25" y="130" class="small">ユーザー別・日別の回数（外部キーなし）</text></g>
+<text x="1060" y="640" class="small">線の読み方</text><text x="1060" y="680" class="body">ユーザー 1人</text><text x="1060" y="712" class="body">　　↓</text><text x="1060" y="744" class="body">回答は何件でも</text><text x="1060" y="800" class="small">実線 = DBの外部キー</text><text x="1060" y="830" class="small">点線 = IDはあるが外部キーなし</text>
+</svg>
