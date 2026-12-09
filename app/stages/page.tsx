@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,8 +15,14 @@ import { IconCheck, IconFlame } from "@/components/ui/icons";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { MobileHeader } from "@/components/layout/MobileHeader";
 import { Mascot } from "@/components/ui/Mascot";
-import { CTA_PRIMARY_LABEL } from "@/lib/seo/site";
+import { CTA_PRIMARY_LABEL, publicPageMetadata } from "@/lib/seo/site";
 
+export const metadata: Metadata = publicPageMetadata({
+  path: "/stages",
+  title: "コードリーディング練習問題一覧｜全100問・14章",
+  description:
+    "Ferretのコードリーディング練習問題一覧です。JavaScript・TypeScriptの全100問を14章に分け、基礎から応用まで体系的に学べます。",
+});
 
 /**
  * ステージ選択。**ログインしていなくても開く**（C13・オーナー判断 2026-09-11）。
@@ -25,9 +32,10 @@ import { CTA_PRIMARY_LABEL } from "@/lib/seo/site";
  * 鍵の判定は `loadPreviewProgress` が `loadProgress` と**同じ形**で返すので、
  * この下の描画はログインの有無で分岐しない（分けると片方だけ鍵が外れる）。
  *
- * ⚠️ **この画面は `robots.txt` で巡回対象から外したままにしてある**
- * （`lib/seo/site.ts` の `CRAWL_DISALLOW`）。人には見せるが、
- * ここには鍵付き100問へのリンクが並んでいるので、クローラーに辿らせる意味が無い。
+ * **この画面は公開カリキュラムとして検索対象にする**（SEO改善・2026-12-09）。
+ * 匿名のクローラーに見えるのは問題タイトル・章構成と登録導線だけ。
+ * ユーザー固有の進捗は認証済みの表示に限り、metadata や sitemap には渡さない。
+ * 鍵付き問題は disabled のボタンで、非公開問題への href は生成しない。
  */
 export default async function StagesPage() {
   const supabase = await createClient();
@@ -133,6 +141,9 @@ export default async function StagesPage() {
       <AppSidebar email={user?.email ?? null} signedIn={Boolean(user)} />
 
       <main className="flex flex-col gap-5 py-5 pb-28">
+        <h1 className="sr-only">
+          コードリーディング練習問題一覧｜全100問・14章
+        </h1>
         {/* lg 未満はサイドバーが消えるので、簡易ヘッダーで代用する */}
         {user ? (
           <MobileHeader current="stages" signedIn />

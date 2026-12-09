@@ -146,11 +146,13 @@ export async function generateMetadata({
   if (!problem) return unlisted;
 
   const title = problem.title ?? `ステージ${problem.order}`;
+  const languageName =
+    problem.language?.toLowerCase() === "ts" ? "TypeScript" : "JavaScript";
   return publicPageMetadata({
     path: `/problems/${problem.id}`,
-    title: `ステージ${problem.order}: ${title}`,
+    title: `${languageName} コードリーディング問題｜${title}`,
     // 設問は改行を含むので1行に均す。長い問題でも検索結果に収まる長さで切る
-    description: `${problem.question.replace(/\s+/g, " ").slice(0, 90)} ── ${SITE_NAME} のコードリーディング練習問題（ステージ${problem.order}）。登録しなくても読めます。`,
+    description: `${problem.question.replace(/\s+/g, " ").slice(0, 90)} ── ${SITE_NAME} の${languageName}コードリーディング練習問題（ステージ${problem.order}）。登録しなくても読めます。`,
   });
 }
 
@@ -227,7 +229,7 @@ export default async function ProblemPage({
             タイトルは直前のマップで見えているので、ここで全文が読めなくても迷わない。
             `min-w-0` はこの列を縮められるようにするためで、
             付けないと truncate が効かない（flex の初期値が min-width:auto のため） */}
-        <div className="flex min-w-0 items-center justify-center gap-2.5 text-sm font-extrabold">
+        <h1 className="flex min-w-0 items-center justify-center gap-2.5 text-sm font-extrabold">
           <span className="shrink-0 text-xs font-extrabold tracking-widest text-muted">
             STAGE {problem.order}
           </span>
@@ -241,7 +243,7 @@ export default async function ProblemPage({
               {problem.reading_type}
             </span>
           )}
-        </div>
+        </h1>
         <span />
       </header>
 

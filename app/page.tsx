@@ -27,7 +27,7 @@ import { publicPageMetadata, CTA_PRIMARY_LABEL, CTA_PREVIEW_LABEL } from "@/lib/
 import { structuredDataJson } from "@/lib/seo/structured-data";
 
 /**
- * 検索結果に出る唯一の入口。**title は書かない**（`layout.tsx` の既定値をそのまま使う）。
+ * 検索からサービスを知る主入口。**title は書かない**（`layout.tsx` の既定値をそのまま使う）。
  *
  * `path` を渡しているのは canonical のため。本番は `ferretcode.com` の他に
  * Vercel が配る `*.vercel.app` でも同じ画面が開くので、宣言が無いと
@@ -307,7 +307,7 @@ export default async function Home() {
 
           <Container className="relative grid items-center gap-12 py-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-22">
             <div className="animate-rise flex flex-col items-start gap-6">
-              <Chip>コードリーディング特化の学習サイト</Chip>
+              <Chip>無料のコードリーディング練習サイト</Chip>
 
               {/*
                 見出しは1つだけ。ロゴと惹句を同じ h1 に入れてあるので、
@@ -346,7 +346,7 @@ export default async function Home() {
                 {/* **1つの式にまとめてある。** JSX は行をまたいだ文字列を半角空白でつなぐので、
                     素の文章として書くと prettier が折った位置に隙間が入る
                     （実測: 「返します。 ステージ1」）。日本語では句点の後の空白が目立つ */}
-                {`コードを読んで、日本語で説明する。AI がその場で採点して、読めていたところを返します。ステージ1から、全${TOTAL_STAGES}問。`}
+                {`JavaScript・TypeScriptのコードを読み、自分の言葉で説明する。AI の採点とフィードバックを受けながら、基礎から応用まで全${TOTAL_STAGES}問を無料で練習できます。`}
               </p>
 
               {/*

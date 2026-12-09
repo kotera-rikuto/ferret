@@ -62,6 +62,8 @@ test.describe("§14 ログイン前に読める範囲", () => {
     await openStageOneAsGuest(page);
 
     // ログイン画面へ跳ね返されていないこと。コードと設問が出ている
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page).toHaveTitle(/JavaScript コードリーディング問題/);
     await expect(page.locator("[data-code-panel]").first()).toBeVisible();
     await expect(answerBox(page)).toBeVisible();
   });
@@ -116,6 +118,12 @@ test.describe("§14 ログイン前に読める範囲", () => {
   }) => {
     await page.goto("/stages");
     await expect(page).toHaveURL(/\/stages$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "コードリーディング練習問題一覧｜全100問・14章",
+    );
+    await expect(page).toHaveTitle(
+      "コードリーディング練習問題一覧｜全100問・14章 | Ferret",
+    );
 
     // 登録への導線がある（ログアウトやせっていは出さない）
     expect(await page.locator('a[href="/register"]').count()).toBeGreaterThan(0);
@@ -156,6 +164,42 @@ test.describe("§14 ログイン前に読める範囲", () => {
     // **書いた内容は消えない。** 端末に残しておき、登録後に同じ問題を開くと戻る
     await page.reload();
     await dismissScenario(page);
+    await expect(answerBox(page)).toHaveValue(answer);
+  });
+
+  test("E-726 検索結果から公開問題へ直に入っても、お試し回答と登録誘導が動く", async ({
+    page,
+  }) => {
+    // 公開対象の問題IDはDBにより変わり得るため、既存のお試し導線から現在のURLだけ取得する。
+    await openStageOneAsGuest(page);
+    const publicProblemPath = new URL(page.url()).pathname;
+
+    // 検索結果から初めて訪れた状態に戻し、LPやステージ選択を経由せずURLを直接開く。
+    await page.context().clearCookies();
+    await page.evaluate(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+    });
+
+    const scored: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/api/score")) scored.push(request.url());
+    });
+
+    await page.goto(publicProblemPath);
+    await dismissScenario(page);
+
+    await expect(page).toHaveURL(new RegExp(`${publicProblemPath}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("[data-code-panel]").first()).toBeVisible();
+    await expect(answerBox(page)).toBeVisible();
+
+    const answer = "検索結果から直接訪れて書いた回答です。".repeat(6);
+    await answerBox(page).fill(answer);
+    await page.getByRole("button", { name: "回答する" }).click();
+
+    await expect(page.locator('a[href="/register"]')).toBeVisible();
+    expect(scored).toHaveLength(0);
     await expect(answerBox(page)).toHaveValue(answer);
   });
 });

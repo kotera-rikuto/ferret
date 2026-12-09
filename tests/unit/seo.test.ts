@@ -23,6 +23,7 @@ import {
   SITE_HOST,
   SITE_IS_FREE,
   SITE_NAME,
+  SITE_TITLE,
   SHARE_CARD,
   publicPageMetadata,
   shareIntentUrl,
@@ -112,6 +113,14 @@ describe("§18 sitemap に載せるURL", () => {
     const paths = SITEMAP_PATHS.map((entry) => entry.path);
     expect(paths).not.toContain("/login");
     expect(paths).not.toContain("/register");
+  });
+
+  it("U-935 公開カリキュラムは載せ、認証領域は載せない", () => {
+    const paths = SITEMAP_PATHS.map((entry) => entry.path);
+    expect(paths).toContain("/stages");
+    expect(paths).not.toContain("/result");
+    expect(paths).not.toContain("/review");
+    expect(paths).not.toContain("/settings");
   });
 
   it("U-832 URL は絶対URLで、すべて同じ基点から始まる", async () => {
@@ -230,6 +239,16 @@ describe("§18 検索結果に出さないページ", () => {
     const blocked: string[] = [...CRAWL_DISALLOW];
     expect(blocked).not.toContain("/login");
     expect(blocked).not.toContain("/register");
+  });
+});
+
+describe("§18 検索流入ページの文言", () => {
+  it("U-936 トップのタイトルと説明に主要な提供価値が入る", () => {
+    expect(SITE_TITLE).toContain("コードリーディング練習サイト");
+    expect(SITE_TITLE).toContain("無料");
+    expect(SITE_DESCRIPTION).toContain("コード読解力");
+    expect(SITE_DESCRIPTION).toContain("JavaScript・TypeScript");
+    expect(SITE_DESCRIPTION).toContain("基礎から応用");
   });
 });
 
@@ -405,17 +424,17 @@ describe("§23 AI のクローラーへの態度（2026-09-02 オーナー判断
  *   - 塞ぐべき側を開ける → 鍵付き100問のURLを自分から配ることになる
  */
 describe("§24 ログイン前に読める範囲（C13）", () => {
-  it("U-920 開けた問題は塞がず、その入口（/stages）は塞ぐ", () => {
+  it("U-920 開けた問題と公開カリキュラムは塞がない", () => {
     const blocked: string[] = [...CRAWL_DISALLOW];
 
     // `/problems` をまとめて塞ぐと、robots.txt で中身を読んでもらえなくなり、
     // 開けた1問も検索に出ない（`index: false` の宣言すら届かない）
     expect(blocked).not.toContain("/problems");
 
-    // 一方 `/stages` は人には見せるが塞いだままにする。
-    // **あの画面には鍵付き100問へのリンクが並んでいる**ので、
-    // ここを開けると100本の「ログイン画面へのリダイレクト」を辿らせることになる
-    expect(blocked).toContain("/stages");
+    // `/stages` は100問・14章の公開カリキュラムとして検索対象にする。
+    // 鍵付き問題は disabled の button であり、非公開問題への href は出さない。
+    expect(blocked).not.toContain("/stages");
+    expect(SITEMAP_PATHS.map((entry) => entry.path)).toContain("/stages");
   });
 
   it("U-921 /llms.txt に足したページが並び、塞いだ画面のURLは混ざらない", () => {
