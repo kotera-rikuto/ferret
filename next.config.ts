@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
+import { googleAnalyticsMeasurementId } from "./lib/analytics/config";
 
 const isDev = process.env.NODE_ENV !== "production";
+const gaEnabled = googleAnalyticsMeasurementId() !== null;
 
 /**
  * Content-Security-Policy。ブラウザに「このページで何を読み込んでよいか」を宣言する。
@@ -43,14 +45,39 @@ function buildCsp(): string {
     // フォームの送信先を自サイトに固定する。偽ログインフォームの外部送信を止める
     "form-action": ["'self'"],
     // 開発サーバーは HMR で eval を使うため、開発時だけ許可する
-    "script-src": ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : [])],
+    "script-src": [
+      "'self'",
+      "'unsafe-inline'",
+      ...(isDev ? ["'unsafe-eval'"] : []),
+      ...(gaEnabled ? ["https://www.googletagmanager.com"] : []),
+    ],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "data:", "blob:"],
+    "img-src": [
+      "'self'",
+      "data:",
+      "blob:",
+      ...(gaEnabled
+        ? [
+            "https://www.googletagmanager.com",
+            "https://*.google-analytics.com",
+          ]
+        : []),
+    ],
     // next/font がフォントをビルド時に自前へ取り込むので外部は不要
     "font-src": ["'self'", "data:"],
     "connect-src": [
       "'self'",
       supabase,
+      ...(gaEnabled
+        ? [
+            "https://www.googletagmanager.com",
+            "https://www.google-analytics.com",
+            "https://*.google-analytics.com",
+            "https://analytics.google.com",
+            "https://*.analytics.google.com",
+            "https://*.google.com",
+          ]
+        : []),
       ...(isDev ? ["ws://localhost:*", "http://localhost:*"] : []),
     ],
     "manifest-src": ["'self'"],

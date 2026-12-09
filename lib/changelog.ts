@@ -80,6 +80,18 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-09",
+    category: "legal",
+    title: "アクセス解析について追記しました",
+    body: "サービスをより使いやすくするため、Google Analytics による基本的なアクセス解析を始めました。収集する情報と利用目的、送信しない情報、解析用 Cookie を無効にする方法をプライバシーポリシーに記載しました。",
+    items: [
+      "閲覧した画面、参照元、ブラウザや端末に関する情報などを集計します",
+      "メールアドレス、回答の文章、認証情報、利用者IDは送信しません",
+      "広告向けのシグナルと広告のパーソナライズは使用しません",
+    ],
+    link: { href: "/privacy", label: "プライバシーポリシーを読む" },
+  },
+  {
     date: "2026-10-24",
     category: "fix",
     title: "サービスの安全性を高めました",

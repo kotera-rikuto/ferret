@@ -11,6 +11,8 @@ import {
 } from "@/lib/seo/site";
 import { InlineScript } from "@/components/theme/InlineScript";
 import { ThemeSync } from "@/components/theme/ThemeSync";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { googleAnalyticsMeasurementId } from "@/lib/analytics/config";
 import "./globals.css";
 
 // 丸ゴシックが学習アプリのトーンの土台（design/README.md）。
@@ -30,6 +32,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 // 本番URL。プレビュー配信とローカルでは null になる（理由は lib/seo/site.ts）
 const origin = siteOrigin();
+const gaMeasurementId = googleAnalyticsMeasurementId();
 
 /**
  * 全画面の共通のメタ情報 ── 検索結果の見出し・説明文と、SNS に貼られたときのカード。
@@ -94,6 +97,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeSync />
+        {gaMeasurementId ? (
+          <GoogleAnalytics measurementId={gaMeasurementId} />
+        ) : null}
         {children}
       </body>
     </html>

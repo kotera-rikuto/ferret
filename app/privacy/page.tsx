@@ -94,7 +94,8 @@ export default function PrivacyPage() {
           <div>
             <dt>アクセスに関する記録</dt>
             <dd>
-              本サービスの配信を委託している事業者において、接続元のIPアドレス、ブラウザの種類、アクセス日時などが記録されます。
+              接続元のIPアドレス、ブラウザや端末の種類、アクセス日時、閲覧した画面、参照元、Cookie
+              などの識別子が、本サービスの配信およびアクセス解析のために記録されます。
             </dd>
           </div>
         </dl>
@@ -113,7 +114,9 @@ export default function PrivacyPage() {
           </li>
           <li>採点への申し立て・問題の誤りの報告への対応と、採点の調整</li>
           <li>本サービスに関する連絡、問い合わせへの対応</li>
-          <li>本サービスの運営を妨げる利用への対応、利用状況の把握</li>
+          <li>
+            本サービスの運営を妨げる利用への対応、利用状況の把握、機能や画面の改善
+          </li>
         </ul>
       </section>
 
@@ -166,7 +169,8 @@ export default function PrivacyPage() {
         <ol>
           <li>
             <strong>移転先の国の名称</strong> —
-            アメリカ合衆国。前条に挙げた4社は、いずれも同国の事業者です。
+            アメリカ合衆国。前条に挙げた{PROCESSORS.length}
+            社は、いずれも同国の事業者です。
           </li>
           <li>
             <strong>その国の個人情報の保護に関する制度</strong> —
@@ -213,8 +217,25 @@ export default function PrivacyPage() {
             Cookie を無効にすると本サービスを利用できません。
           </li>
           <li>
-            広告の配信や行動の追跡を目的とした
-            Cookie、および外部のアクセス解析サービスは使用していません。
+            本サービスは、利用状況を把握し、機能や画面を改善するため、Google
+            LLC の Google Analytics 4 を使用します。Google Analytics
+            は、Cookie、閲覧した画面、参照元、ブラウザや端末に関する情報などを収集します。接続時にIPアドレスがGoogleへ送信されますが、GoogleはGoogle
+            AnalyticsにおいてIPアドレスを記録・保存しないと説明しています。
+          </li>
+          <li>
+            Google Analytics
+            には、メールアドレス、回答の文章、認証情報、利用者IDを送信しません。送信するURLからはクエリ文字列、ハッシュ、および画面URLに含まれるレコードのIDを除きます。広告向けのシグナルおよび広告のパーソナライズも無効にしています。Googleによる情報の取り扱いについては、
+            <a href="https://policies.google.com/privacy">Google プライバシーポリシー</a>
+            をご確認ください。
+          </li>
+          <li>
+            Google Analytics の Cookie
+            を望まない場合は、ブラウザのサイト別設定などでGoogle Analytics
+            のCookieをブロックするか、
+            <a href="https://tools.google.com/dlpage/gaoptout">
+              Google Analytics オプトアウト アドオン
+            </a>
+            を利用できます。ログイン状態を保つためのCookieは無効にしないでください。解析用Cookieのみを無効にしても、本サービスの基本機能は利用できます。
           </li>
           <li>
             回答の下書きは、送信前に消えてしまうことを防ぐため、利用者の端末内（ブラウザの保存領域）に一時的に保存されます。この下書きは運営者へ送信されず、回答を送信した時点で端末から消去されます。

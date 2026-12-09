@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { googleAnalyticsMeasurementId } from "@/lib/analytics/config";
+import {
+  analyticsPath,
+  createAnalyticsPageView,
+} from "@/lib/analytics/path";
+
+describe("Google Analytics", () => {
+  it("本番で形式の正しい測定 ID があるときだけ有効になる", () => {
+    expect(
+      googleAnalyticsMeasurementId({
+        NODE_ENV: "production",
+        VERCEL_ENV: "production",
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-JZ84V5H9JV",
+      }),
+    ).toBe("G-JZ84V5H9JV");
+
+    const disabledEnvironments: NodeJS.ProcessEnv[] = [
+      {
+        NODE_ENV: "development",
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-JZ84V5H9JV",
+      },
+      {
+        NODE_ENV: "production",
+        VERCEL_ENV: "preview",
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-JZ84V5H9JV",
+      },
+      {
+        NODE_ENV: "production",
+        VERCEL_ENV: "production",
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: "invalid",
+      },
+    ];
+
+    for (const env of disabledEnvironments) {
+      expect(googleAnalyticsMeasurementId(env)).toBeNull();
+    }
+  });
+
+  it("動的なレコード ID を解析用パスへ含めない", () => {
+    expect(analyticsPath("/problems/550e8400-e29b-41d4-a716-446655440000")).toBe(
+      "/problems/:id",
+    );
+    expect(analyticsPath("/result/42")).toBe("/result/:id");
+    expect(analyticsPath("/review/secret-record-id")).toBe("/review/:id");
+    expect(analyticsPath("/settings")).toBe("/settings");
+    expect(analyticsPath("/login?email=person@example.com#reset")).toBe("/login");
+  });
+
+  it("初回と画面遷移を1件ずつ送り、同じ画面の再マウントは送らない", () => {
+    const first = createAnalyticsPageView({
+      pathname: "/problems/42",
+      origin: "https://ferretcode.com",
+      title: "問題",
+      initialReferrer: "https://example.com",
+    });
+    expect(first).toEqual({
+      rawPath: "/problems/42",
+      location: "https://ferretcode.com/problems/:id",
+      parameters: {
+        page_title: "問題",
+        page_location: "https://ferretcode.com/problems/:id",
+        page_path: "/problems/:id",
+        page_referrer: "https://example.com",
+      },
+    });
+
+    expect(
+      createAnalyticsPageView({
+        pathname: "/problems/42",
+        origin: "https://ferretcode.com",
+        title: "問題",
+        previousRawPath: first!.rawPath,
+        previousLocation: first!.location,
+      }),
+    ).toBeNull();
+
+    const next = createAnalyticsPageView({
+      pathname: "/result/42?answer=送信しない回答#detail",
+      origin: "https://ferretcode.com",
+      title: "結果",
+      previousRawPath: first!.rawPath,
+      previousLocation: first!.location,
+    });
+    expect(next?.parameters).toEqual({
+      page_title: "結果",
+      page_location: "https://ferretcode.com/result/:id",
+      page_path: "/result/:id",
+      page_referrer: "https://ferretcode.com/problems/:id",
+    });
+  });
+});

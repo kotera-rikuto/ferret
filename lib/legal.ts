@@ -40,10 +40,10 @@ export const LEGAL_EFFECTIVE_DATE = "2026年8月18日";
  * **効力の発生前に周知すること**を約束しているので、改定するときは
  * 画面またはメールでの案内も出すこと（E12「更新情報」がその置き場所）。
  */
-export const LEGAL_REVISED_DATE = "2026年8月25日";
+export const LEGAL_REVISED_DATE = "2026年12月9日";
 
 /**
- * 採点・保存・配信を委託している外部の事業者。
+ * 採点・保存・配信・アクセス解析を委託している外部の事業者。
  *
  * 利用規約（外部サービスの利用）とプライバシーポリシー（国外への移転）の両方に
  * 同じ一覧が出る。増えたときに片方へ書き忘れると、実態と文書がずれる。
@@ -55,4 +55,5 @@ export const PROCESSORS = [
   // E13 で用途が広がった: 確認メールに加えて、改善要望の本文（ユーザーの記入内容と
   // メールアドレス）を作者あての通知として Resend 経由で送るようになった
   { name: "Resend, Inc.", country: "米国", role: "確認メールや通知メールの送信" },
+  { name: "Google LLC", country: "米国", role: "アクセス状況の解析（Google Analytics）" },
 ] as const;
