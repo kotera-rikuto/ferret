@@ -40,7 +40,7 @@ export const LEGAL_EFFECTIVE_DATE = "2026年8月18日";
  * **効力の発生前に周知すること**を約束しているので、改定するときは
  * 画面またはメールでの案内も出すこと（E12「更新情報」がその置き場所）。
  */
-export const LEGAL_REVISED_DATE = "2026年12月9日";
+export const LEGAL_REVISED_DATE = "2026年12月17日";
 
 /**
  * 採点・保存・配信・アクセス解析を委託している外部の事業者。

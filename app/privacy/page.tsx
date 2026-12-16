@@ -224,7 +224,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             Google Analytics
-            には、メールアドレス、回答の文章、認証情報、利用者IDを送信しません。送信するURLからはクエリ文字列、ハッシュ、および画面URLに含まれるレコードのIDを除きます。広告向けのシグナルおよび広告のパーソナライズも無効にしています。Googleによる情報の取り扱いについては、
+            には、メールアドレス、回答の文章、認証情報、利用者IDを送信しません。送信するURLからは、流入元を判別するためのパラメータ（utm_source、utm_medium、utm_campaign）を除くクエリ文字列、ハッシュ、および画面URLに含まれるレコードのIDを除きます。広告向けのシグナルおよび広告のパーソナライズも無効にしています。Googleによる情報の取り扱いについては、
             <a href="https://policies.google.com/privacy">Google プライバシーポリシー</a>
             をご確認ください。
           </li>

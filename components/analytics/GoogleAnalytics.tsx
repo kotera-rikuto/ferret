@@ -4,7 +4,11 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { createGtag } from "@/lib/analytics/gtag";
-import { analyticsPath, createAnalyticsPageView } from "@/lib/analytics/path";
+import {
+  analyticsPath,
+  campaignQuery,
+  createAnalyticsPageView,
+} from "@/lib/analytics/path";
 
 declare global {
   interface Window {
@@ -41,7 +45,7 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
       // config より前に置く。読み込み時の page_view は config が送るので、ここが無いと
       // その1件にアドレスバーの URL（クエリ・ID 込み）と参照元の全体が載る。
       window.gtag("set", {
-        page_location: `${window.location.origin}${analyticsPath(pathname)}`,
+        page_location: `${window.location.origin}${analyticsPath(pathname)}${campaignQuery(window.location.search)}`,
         page_referrer: initialReferrerOrigin() ?? "",
       });
       window.gtag("js", new Date());
@@ -75,7 +79,10 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
       window.__ferretGaLastLocation = pageView.location;
       // scroll など gtag.js が自分で送るイベントにも、丸めた URL を使わせる。
       window.gtag!("set", {
-        page_location: pageView.location,
+        // 着地した画面にいる間は UTM を残す。遷移した先には付けない。
+        page_location: isLanding
+          ? `${pageView.location}${campaignQuery(window.location.search)}`
+          : pageView.location,
         page_referrer: pageView.parameters.page_referrer ?? "",
       });
       if (isLanding) return;
