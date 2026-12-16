@@ -3,7 +3,8 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { createAnalyticsPageView } from "@/lib/analytics/path";
+import { createGtag } from "@/lib/analytics/gtag";
+import { analyticsPath, createAnalyticsPageView } from "@/lib/analytics/path";
 
 declare global {
   interface Window {
@@ -34,15 +35,19 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
     window.dataLayer ??= [];
     // Google の標準スニペットと同じ形で、外部スクリプトの読み込み前に
     // コマンドを dataLayer へ積んでおく。
-    window.gtag ??= function gtag(...args: unknown[]) {
-      window.dataLayer!.push(args);
-    };
+    window.gtag ??= createGtag(window.dataLayer);
 
     if (window.__ferretGaMeasurementId !== measurementId) {
+      // config より前に置く。読み込み時の page_view は config が送るので、ここが無いと
+      // その1件にアドレスバーの URL（クエリ・ID 込み）と参照元の全体が載る。
+      window.gtag("set", {
+        page_location: `${window.location.origin}${analyticsPath(pathname)}`,
+        page_referrer: initialReferrerOrigin() ?? "",
+      });
       window.gtag("js", new Date());
       window.gtag("config", measurementId, {
-        // App Router の遷移を下で1回ずつ送るため、読み込み時の自動送信は止める。
-        send_page_view: false,
+        // 読み込み時の page_view は gtag.js に任せる（send_page_view: false にしても
+        // 送られてきて、下からも送ると2件になった）。下で送るのは App Router の遷移だけ。
         // 今回は基本アクセス解析だけ。広告向けのシグナルは送らない。
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
@@ -65,8 +70,15 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
       });
       if (!pageView) return;
 
+      const isLanding = window.__ferretGaLastRawPath === undefined;
       window.__ferretGaLastRawPath = pageView.rawPath;
       window.__ferretGaLastLocation = pageView.location;
+      // scroll など gtag.js が自分で送るイベントにも、丸めた URL を使わせる。
+      window.gtag!("set", {
+        page_location: pageView.location,
+        page_referrer: pageView.parameters.page_referrer ?? "",
+      });
+      if (isLanding) return;
       window.gtag!("event", "page_view", pageView.parameters);
     });
 

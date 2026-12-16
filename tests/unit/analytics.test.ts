@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { googleAnalyticsMeasurementId } from "@/lib/analytics/config";
+import { createGtag } from "@/lib/analytics/gtag";
 import {
   analyticsPath,
   createAnalyticsPageView,
@@ -35,6 +36,19 @@ describe("Google Analytics", () => {
     for (const env of disabledEnvironments) {
       expect(googleAnalyticsMeasurementId(env)).toBeNull();
     }
+  });
+
+  it("コマンドを配列ではなく Arguments として積む（配列は gtag.js に無視される）", () => {
+    const dataLayer: unknown[] = [];
+    createGtag(dataLayer)("event", "page_view", { page_path: "/" });
+
+    expect(dataLayer).toHaveLength(1);
+    expect(Object.prototype.toString.call(dataLayer[0])).toBe("[object Arguments]");
+    expect(Array.from(dataLayer[0] as ArrayLike<unknown>)).toEqual([
+      "event",
+      "page_view",
+      { page_path: "/" },
+    ]);
   });
 
   it("動的なレコード ID を解析用パスへ含めない", () => {
