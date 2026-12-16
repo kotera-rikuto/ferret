@@ -3,6 +3,7 @@ import { googleAnalyticsMeasurementId } from "@/lib/analytics/config";
 import { createGtag } from "@/lib/analytics/gtag";
 import {
   analyticsPath,
+  campaignQuery,
   createAnalyticsPageView,
 } from "@/lib/analytics/path";
 
@@ -59,6 +60,22 @@ describe("Google Analytics", () => {
     expect(analyticsPath("/review/secret-record-id")).toBe("/review/:id");
     expect(analyticsPath("/settings")).toBe("/settings");
     expect(analyticsPath("/login?email=person@example.com#reset")).toBe("/login");
+  });
+
+  it("クエリからは UTM の3つだけを残す", () => {
+    expect(
+      campaignQuery("?utm_source=x&code=abc123&utm_medium=social&email=a@b.test&utm_campaign=week_1"),
+    ).toBe("?utm_source=x&utm_medium=social&utm_campaign=week_1");
+    expect(campaignQuery("?code=abc123&utm_content=other")).toBe("");
+    expect(campaignQuery("")).toBe("");
+  });
+
+  it("UTM の名前でも、想定外の形の値は通さない", () => {
+    expect(campaignQuery("?utm_source=person@example.com&utm_medium=social")).toBe(
+      "?utm_medium=social",
+    );
+    expect(campaignQuery(`?utm_campaign=${"a".repeat(101)}`)).toBe("");
+    expect(campaignQuery("?utm_source=a%26code%3Dsecret")).toBe("");
   });
 
   it("初回と画面遷移を1件ずつ送り、同じ画面の再マウントは送らない", () => {

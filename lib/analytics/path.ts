@@ -1,6 +1,6 @@
 /**
- * GA4 へ送るのは画面の種類まで。クエリ文字列やハッシュは呼び出し側から受け取らず、
- * URL に現れるレコード ID も送らない。
+ * GA4 へ送るのは画面の種類まで。ハッシュ、URL に現れるレコード ID、
+ * 下の `campaignQuery` が通す UTM 以外のクエリ文字列は送らない。
  *
  * メールアドレス、認証コード、回答文などを将来 URL パラメータへ置いた場合にも、
  * page_view へ紛れ込ませないための境界。
@@ -8,6 +8,26 @@
 export function analyticsPath(pathname: string): string {
   const pathOnly = pathname.split(/[?#]/, 1)[0] || "/";
   return pathOnly.replace(/^\/(problems|result|review)\/[^/]+$/, "/$1/:id");
+}
+
+const CAMPAIGN_KEYS = ["utm_source", "utm_medium", "utm_campaign"] as const;
+
+/**
+ * 着地 URL のクエリから、流入元の判別に使う UTM だけを取り出す（無ければ空文字）。
+ *
+ * **許可リスト方式。** `code` のように渡してはいけない値を列挙して消す方式にすると、
+ * 新しいパラメータを足した日に漏れる。値も英数字と `. _ -` に絞る
+ * （UTM の名前でメールアドレスなどを載せられても通さない）。
+ */
+export function campaignQuery(search: string): string {
+  const incoming = new URLSearchParams(search);
+  const kept = new URLSearchParams();
+  for (const key of CAMPAIGN_KEYS) {
+    const value = incoming.get(key);
+    if (value && /^[A-Za-z0-9._-]{1,100}$/.test(value)) kept.set(key, value);
+  }
+  const query = kept.toString();
+  return query ? `?${query}` : "";
 }
 
 export type AnalyticsPageView = {

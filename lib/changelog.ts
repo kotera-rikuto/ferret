@@ -80,6 +80,13 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-17",
+    category: "legal",
+    title: "アクセス解析の記載を更新しました",
+    body: "どこからサービスを知っていただいたかを集計するため、リンクに付いた流入元のパラメータ（utm_source、utm_medium、utm_campaign）を Google Analytics へ送るようにしました。それ以外のクエリ文字列は、これまでどおり送信しません。",
+    link: { href: "/privacy", label: "プライバシーポリシーを読む" },
+  },
+  {
     date: "2026-12-09",
     category: "legal",
     title: "アクセス解析について追記しました",
