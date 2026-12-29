@@ -6,6 +6,10 @@ import {
   RESET_PASSWORD_PATH,
   signRecoveryMark,
 } from "@/lib/auth/recovery";
+import {
+  SIGNUP_MARK_COOKIE,
+  SIGNUP_MARK_MAX_AGE_SEC,
+} from "@/lib/analytics/events";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
@@ -96,6 +100,9 @@ export async function GET(request: NextRequest) {
   let error: { message: string } | null;
   // パスワード再設定のリンクだったか。行き先が /stages ではなくなる
   let recovery = false;
+  // メールの確認リンク（＝登録の完了）だったか。アクセス解析の目印を置くのに使う。
+  // `code`（OAuth と PKCE）はログインとの区別が付かないので数えない
+  let confirmedSignup = false;
   if (code) {
     ({ error } = await supabase.auth.exchangeCodeForSession(code));
   } else if (tokenHash) {
@@ -107,6 +114,7 @@ export async function GET(request: NextRequest) {
       return backToLogin(request, "auth_callback");
     }
     recovery = type === RECOVERY_TYPE;
+    confirmedSignup = !recovery;
     ({ error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type }));
   } else {
     console.error("認証コールバックに code も token_hash もありません");
@@ -142,5 +150,17 @@ export async function GET(request: NextRequest) {
     return toReset;
   }
 
-  return NextResponse.redirect(new URL("/stages", appBaseUrl(request)));
+  const toStages = NextResponse.redirect(new URL("/stages", appBaseUrl(request)));
+  if (confirmedSignup) {
+    // 着いた画面で GA4 へ「登録完了」を1回送るための目印（lib/analytics/events.ts）。
+    // 認証の情報は入れない。HttpOnly にしないのはブラウザ側で読むため
+    toStages.cookies.set(SIGNUP_MARK_COOKIE, "1", {
+      path: "/",
+      maxAge: SIGNUP_MARK_MAX_AGE_SEC,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      httpOnly: false,
+    });
+  }
+  return toStages;
 }

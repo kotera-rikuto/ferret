@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { consumeSignupMark, trackEvent } from "@/lib/analytics/events";
 import { createGtag } from "@/lib/analytics/gtag";
 import {
   analyticsPath,
@@ -58,6 +59,9 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
       });
       window.__ferretGaMeasurementId = measurementId;
     }
+
+    // メールの確認リンクから着いた直後だけ、登録の完了を1回送る（目印はすぐ消す）
+    if (consumeSignupMark()) trackEvent("sign_up", { method: "email" });
 
     // 同じツリーが再マウントされても同一画面を二重に数えない。動的 ID は
     // 送信時には丸めるが、別レコードへの遷移は数えるため比較には生のパスを使う。

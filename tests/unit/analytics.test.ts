@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { googleAnalyticsMeasurementId } from "@/lib/analytics/config";
+import { hasSignupMark, trackEvent } from "@/lib/analytics/events";
 import { createGtag } from "@/lib/analytics/gtag";
 import {
   analyticsPath,
@@ -120,4 +122,41 @@ describe("Google Analytics", () => {
       page_referrer: "https://ferretcode.com/problems/:id",
     });
   });
+
+  it("解析が無効な環境（gtag が無い）でもイベントの送信は何も起こさない", () => {
+    vi.stubGlobal("window", {});
+    expect(() => trackEvent("answer_submitted")).not.toThrow();
+  });
+
+  it("イベントは名前とパラメータをそのまま gtag へ渡す", () => {
+    const gtag = vi.fn();
+    vi.stubGlobal("window", { gtag });
+    trackEvent("sign_up", { method: "email" });
+    trackEvent("problem_cleared");
+    expect(gtag).toHaveBeenNthCalledWith(1, "event", "sign_up", { method: "email" });
+    expect(gtag).toHaveBeenNthCalledWith(2, "event", "problem_cleared", undefined);
+  });
+
+  it("登録完了の目印は、値が 1 の Cookie があるときだけ見つかる", () => {
+    expect(hasSignupMark("ferret_signup=1")).toBe(true);
+    expect(hasSignupMark("a=b; ferret_signup=1; c=d")).toBe(true);
+    expect(hasSignupMark("ferret_signup=0")).toBe(false);
+    expect(hasSignupMark("xferret_signup=1")).toBe(false);
+    expect(hasSignupMark("")).toBe(false);
+  });
+
+  it("回答画面は、回答の文章や問題の ID をイベントへ渡さない", () => {
+    const source = readFileSync("app/problems/[id]/ProblemForm.tsx", "utf8");
+    const calls = source.match(/trackEvent\([^)]*\)/g) ?? [];
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+    for (const call of calls) {
+      // イベント名（文字列）は除き、渡している変数だけを見る
+      const args = call.replace(/"[^"]*"/g, "");
+      expect(args, call).not.toMatch(/answer|problem|\bid\b/i);
+    }
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });

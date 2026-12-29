@@ -220,7 +220,7 @@ export default function PrivacyPage() {
             本サービスは、利用状況を把握し、機能や画面を改善するため、Google
             LLC の Google Analytics 4 を使用します。Google Analytics
             は、Cookie、閲覧した画面、参照元、ブラウザや端末に関する情報などを収集します。接続時にIPアドレスがGoogleへ送信されますが、GoogleはGoogle
-            AnalyticsにおいてIPアドレスを記録・保存しないと説明しています。
+            AnalyticsにおいてIPアドレスを記録・保存しないと説明しています。また、利用状況を把握するため、登録の完了、回答の送信、問題のクリアが起きたこと（回数のみ。回答の内容は含みません）も送信します。登録の完了を数えるために、確認リンクを開いた直後だけ、5分で消える一時的なCookieを使用します。
           </li>
           <li>
             Google Analytics
