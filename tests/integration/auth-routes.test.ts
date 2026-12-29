@@ -402,6 +402,41 @@ describe("§8 GET /auth/callback", () => {
   );
 
   /**
+   * アクセス解析の「登録完了」。**確認リンクが成功したときだけ**目印の Cookie を置く。
+   * ログイン（code）やパスワード再設定では置かない（登録の数が水増しされる）。
+   */
+  it.each(["signup", "email"])(
+    "I-339b 確認リンク（type=%s）が成功したら登録完了の目印を置く",
+    async (type) => {
+      const res = await authCallback(
+        get(`http://localhost:3000/auth/callback?token_hash=hash-1&type=${type}`),
+      );
+      const mark = res.cookies.get("ferret_signup");
+      expect(mark?.value).toBe("1");
+      // ブラウザ側のスクリプトが読むので HttpOnly ではない。認証の情報は入れない
+      expect(mark?.httpOnly).toBe(false);
+      expect(mark?.maxAge).toBe(300);
+    },
+  );
+
+  it("I-339c 目印を置かない経路: code（ログイン・OAuth）／確認の失敗／パスワード再設定", async () => {
+    silenceConsole();
+    const viaCode = await authCallback(get("http://localhost:3000/auth/callback?code=abc"));
+    expect(viaCode.cookies.get("ferret_signup")).toBeUndefined();
+
+    const recovery = await authCallback(
+      get("http://localhost:3000/auth/callback?token_hash=hash-1&type=recovery"),
+    );
+    expect(recovery.cookies.get("ferret_signup")).toBeUndefined();
+
+    verifyOtpMock.mockResolvedValue({ error: { message: "Token has expired" } });
+    const failed = await authCallback(
+      get("http://localhost:3000/auth/callback?token_hash=hash-1&type=signup"),
+    );
+    expect(failed.cookies.get("ferret_signup")).toBeUndefined();
+  });
+
+  /**
    * **リンクを開いた人はログイン状態になる。** これは種別によらず同じなので、
    * 確認後の行き先を決めていない種別（email_change = メールアドレス変更）は受け取らない。
    *

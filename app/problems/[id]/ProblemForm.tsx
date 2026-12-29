@@ -4,6 +4,7 @@ import { useCallback, useId, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ANSWER_MIN_CHARS, ANSWER_MAX_CHARS } from "@/lib/ai/compose";
+import { trackEvent } from "@/lib/analytics/events";
 import { CTA_PRIMARY_LABEL } from "@/lib/seo/site";
 import { IconInfo } from "@/components/ui/icons";
 import { MascotMotion } from "@/components/ui/MascotMotion";
@@ -146,6 +147,11 @@ export function ProblemForm({
         setLoading(false);
         return;
       }
+
+      // アクセス解析へは「回答した・クリアした」の事実だけを送る。回答の文章や問題の ID は付けない
+      const scored = await res.json().catch(() => null);
+      trackEvent("answer_submitted");
+      if (scored?.cleared === true) trackEvent("problem_cleared");
 
       // 採点まで終わった回答の下書きは役目を終えたので消す
       localStorage.removeItem(draftKey);
